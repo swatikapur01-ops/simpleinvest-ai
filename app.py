@@ -1,6 +1,7 @@
 
 import streamlit as st
 import yfinance as yf
+import requests
 import pandas as pd
 import numpy as np
 from datetime import datetime
@@ -71,6 +72,48 @@ company = st.sidebar.selectbox(
 )
 
 ticker = stocks[company]
+
+# Test Alpha Vantage connection
+if st.sidebar.button("TEST FINANCIAL DATA CONNECTION"):
+
+    api_key = st.secrets["ALPHA_VANTAGE_API_KEY"]
+
+    test_url = "https://www.alphavantage.co/query"
+
+    test_params = {
+        "function": "OVERVIEW",
+        "symbol": "IBM",
+        "apikey": api_key
+    }
+
+    try:
+        response = requests.get(
+            test_url,
+            params=test_params,
+            timeout=20
+        )
+
+        result = response.json()
+
+        if result.get("Symbol"):
+            st.sidebar.success("API connection successful!")
+            st.sidebar.write(
+                "Company: " + result.get("Name", "IBM")
+            )
+            st.sidebar.write(
+                "Revenue: " +
+                str(result.get("RevenueTTM", "Unavailable"))
+            )
+
+        else:
+            st.sidebar.warning(
+                "API responded, but the overview data was not returned."
+            )
+            st.sidebar.write(result)
+
+    except Exception as error:
+        st.sidebar.error(str(error))
+
 
 st.sidebar.caption("Select a company to begin your research.")
 
