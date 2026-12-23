@@ -57,7 +57,23 @@ company = st.sidebar.selectbox(
 ticker = stocks[company]
 
 @st.cache_data(ttl=900)
+
+@st.cache_data(ttl=900)
 def get_stock_data(symbol):
+    stock = yf.Ticker(symbol)
+    history = stock.history(period="5y", auto_adjust=True)
+
+    try:
+        info = stock.info
+        if not isinstance(info, dict):
+            info = {}
+        financial_status = f"Yahoo returned {len(info)} financial fields."
+    except Exception as e:
+        info = {}
+        financial_status = f"Yahoo error: {type(e).__name__}: {e}"
+
+    return history, info, financial_status
+
     stock = yf.Ticker(symbol)
 history = stock.history(period="5y", auto_adjust=True)
 
