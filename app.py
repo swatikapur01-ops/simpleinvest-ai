@@ -59,9 +59,18 @@ ticker = stocks[company]
 @st.cache_data(ttl=900)
 def get_stock_data(symbol):
     stock = yf.Ticker(symbol)
-    history = stock.history(period="5y", auto_adjust=True)
+history = stock.history(period="5y", auto_adjust=True)
+
+try:
     info = stock.info
-    return history, info
+    if not isinstance(info, dict):
+        info = {}
+    financial_status = f"Yahoo returned {len(info)} financial fields."
+except Exception as e:
+    info = {}
+    financial_status = f"Yahoo error: {type(e).__name__}: {e}"
+
+return history, info, financial_status
 
 def money(value, currency):
     if value is None or pd.isna(value):
@@ -75,7 +84,9 @@ def percentage(value):
 
 with st.spinner("Researching your selected stock..."):
     try:
-        history, info = get_stock_data(ticker)
+        history, info, financial_status = get_stock_data(ticker)
+        currency = info.get("currency", "USD")
+        st.caption(financial_status)
 
         if history.empty or len(history) < 200:
             st.error("Not enough historical data is available for this stock.")
